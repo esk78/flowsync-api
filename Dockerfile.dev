@@ -1,0 +1,21 @@
+FROM ruby:3.3-alpine
+
+# Системні залежності
+RUN apk add --no-cache \
+  build-base \
+  postgresql-dev \
+  yaml-dev \
+  git \
+  tzdata \
+  curl
+
+WORKDIR /app
+
+# Gems (кешується окремим шаром)
+COPY Gemfile Gemfile.lock ./
+RUN bundle install --jobs 4 --retry 3
+
+COPY . .
+
+EXPOSE 3000
+CMD ["bundle", "exec", "rails", "server", "-b", "0.0.0.0"]

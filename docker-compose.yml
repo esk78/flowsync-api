@@ -1,0 +1,51 @@
+services:
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - .:/app
+      - bundle_cache:/usr/local/bundle
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./.env.development
+    depends_on:
+      - postgres
+      - redis
+    command: sh -c "bundle exec rails db:prepare && bundle exec rails s -b 0.0.0.0"
+
+  sidekiq:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - .:/app
+      - bundle_cache:/usr/local/bundle
+    env_file:
+      - ./.env.development
+    depends_on:
+      - postgres
+      - redis
+    command: bundle exec sidekiq -C config/sidekiq.yml
+
+
+  postgres:
+    image: postgres:16-alpine
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: flowsync_development
+      POSTGRES_USER: flowsync
+      POSTGRES_PASSWORD: flowsync_secret
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+
+volumes:
+  pg_data:
+  redis_data:
+  bundle_cache:

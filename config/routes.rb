@@ -1,0 +1,46 @@
+# frozen_string_literal: true
+
+Rails.application.routes.draw do
+  devise_for :users, skip: %i[sessions registrations passwords]
+  # Health check
+  get "up", to: "rails/health#show", as: :rails_health_check
+
+  namespace :api do
+    namespace :v1 do
+      # Auth controller routes (simulated, no devise_for)
+      post "auth/login", to: "auth/sessions#create"
+      delete "auth/logout", to: "auth/sessions#destroy"
+      post "auth/register", to: "auth/registrations#create"
+      get "auth/me", to: "auth/me#show"
+      patch "auth/me", to: "auth/me#update"
+
+      resources :accounts, except: %i[new edit] do
+        member do
+          post :sync
+        end
+      end
+
+      resources :transactions, only: %i[index show update]
+
+      resources :categories, except: %i[new edit]
+
+      resources :predictions, only: %i[index show] do
+        collection do
+          get :latest
+          post :generate
+        end
+      end
+
+      resources :reports, only: %i[index show create]
+
+      resource :subscription, only: %i[show] do
+        member do
+          post :upgrade
+          post :cancel
+        end
+      end
+
+      post "webhooks/liqpay", to: "webhooks/liqpay#receive"
+    end
+  end
+end

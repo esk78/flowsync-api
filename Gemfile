@@ -1,0 +1,62 @@
+# frozen_string_literal: true
+
+source 'https://rubygems.org'
+
+ruby '~> 3.3.0'
+
+# Core framework
+gem 'rails', '~> 7.2'
+gem 'bootsnap', require: false
+gem 'pg', '~> 1.5'
+gem 'puma', '~> 6.4'
+
+# Authentication
+gem 'devise', '~> 4.9'
+gem 'devise-jwt', '~> 0.12'
+
+# Authorization
+gem 'pundit',          '~> 2.3'
+
+# Serialization
+gem 'jsonapi-serializer', '~> 2.2'
+
+# Background jobs
+gem 'sidekiq',         '~> 7.3'
+gem 'sidekiq-scheduler', '~> 5.0'
+
+# Pagination
+gem 'kaminari',        '~> 1.2'
+
+# CORS
+gem 'rack-cors',       '~> 2.0'
+
+# HTTP client for bank API calls
+gem 'faraday',         '~> 2.10'
+gem 'faraday-retry',   '~> 2.2'
+
+# Environment variables
+gem 'dotenv-rails',    '~> 3.1'
+
+# Monitoring
+gem 'sentry-ruby',     '~> 5.20'
+gem 'sentry-rails',    '~> 5.20'
+gem 'sentry-sidekiq',  '~> 5.20'
+
+group :development, :test do
+  gem 'rspec-rails',    '~> 6.1'
+  gem 'factory_bot_rails', '~> 6.4'
+  gem 'faker',          '~> 3.3'
+  gem 'shoulda-matchers', '~> 6.1'
+  gem 'database_cleaner-active_record', '~> 2.1'
+  gem 'rubocop-rails-omakase', require: false
+  gem 'rubocop-rspec',   require: false
+end
+
+group :test do
+  gem 'rspec_junit_formatter'
+end
+
+group :development do
+  gem 'annotate'        # adds schema comments to model files
+  gem 'bullet'          # detects N+1 queries
+end

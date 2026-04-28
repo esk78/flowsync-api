@@ -1,0 +1,70 @@
+name: API CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths: ['flowsync-api/**']
+  pull_request:
+    paths: ['flowsync-api/**']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flowsync-api
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: flowsync
+          POSTGRES_PASSWORD: test_secret
+          POSTGRES_DB: flowsync_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-retries 5
+
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: postgresql://flowsync:test_secret@localhost/flowsync_test
+      REDIS_URL: redis://localhost:6379/0
+      SECRET_KEY_BASE: test_secret_key_base_minimum_30_chars
+      DEVISE_JWT_SECRET_KEY: test_jwt_secret_key_minimum_128_chars_long
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Config Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: flowsync-api
+
+      - name: Prepare DB
+        run: bundle exec rails db:schema:load
+
+      - name: RuboCop
+        run: bundle exec rubocop --parallel
+
+      - name: RSpec
+        run: bundle exec rspec --format progress --format RspecJunitFormatter --out tmp/rspec.xml
+
+      - name: Load test reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rspec-results
+          path: flowsync-api/tmp/rspec.xml
+          

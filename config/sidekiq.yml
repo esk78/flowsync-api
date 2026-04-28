@@ -1,0 +1,22 @@
+:queues:
+  - critical
+  - default
+  - low
+
+# Recurring jobs via sidekiq-scheduler
+:scheduler:
+  :schedule:
+    bank_sync_all:
+      cron: '0 * * * *'        # every hour
+      class: BankSyncAllJob
+      queue: default
+
+    ai_predict_all:
+      cron: '0 3 * * *'        # daily at 03:00 Kyiv
+      class: AiPredictAllJob
+      queue: low
+
+    cleanup_jwt_denylist:
+      cron: '0 2 * * *'        # daily at 02:00
+      class: CleanupJwtDenylistJob
+      queue: low

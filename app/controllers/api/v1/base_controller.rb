@@ -49,7 +49,7 @@ module Api
           errors: errors.map { |field, messages|
             { status: '422', title: 'Unprocessable entity', detail: "#{field} #{messages.join(', ')}" }
           }
-        }, status: :unprocessable_entity
+        }, status: :unprocessable_content
       end
     end
   end

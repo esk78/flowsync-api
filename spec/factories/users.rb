@@ -9,18 +9,50 @@ FactoryBot.define do
     plan      { :free }
 
     # Skip after_create callbacks in unit tests that don't need them
-    trait :without_callbacks do
-      after(:build) { |u| u.class.skip_callback(:create, :after, :seed_system_categories, raise: false) }
+    trait :starter do
+      after(:create) do |user|
+        if user.subscription.nil?
+          user.create_subscription!(
+            plan:               :starter,
+            status:             :active,
+            current_period_end: 1.month.from_now
+          )
+        else
+          user.subscription.update!(
+            plan:               :starter,
+            status:             :active,
+            current_period_end: 1.month.from_now
+          )
+        end
+        user.update!(plan: :starter)
+      end
     end
 
     trait :pro do
-      plan { :pro }
-      after(:create) { |u| u.subscription.update!(plan: :pro, status: :active) }
+      after(:create) do |user|
+        if user.subscription.nil?
+          user.create_subscription!(
+            plan:               :pro,
+            status:             :active,
+            current_period_end: 1.month.from_now
+          )
+        else
+          user.subscription.update!(
+            plan:               :pro,
+            status:             :active,
+            current_period_end: 1.month.from_now
+          )
+        end
+        user.update!(plan: :pro)
+      end
     end
 
-    trait :starter do
-      plan { :starter }
-      after(:create) { |u| u.subscription.update!(plan: :starter, status: :active) }
+    # Skip heavy after_create callbacks in pure model unit tests
+    trait :without_callbacks do
+      after(:build) do |user|
+        user.class.skip_callback(:create, :after, :seed_system_categories, raise: false)
+        user.class.skip_callback(:create, :after, :create_default_subscription, raise: false)
+      end
     end
   end
 end

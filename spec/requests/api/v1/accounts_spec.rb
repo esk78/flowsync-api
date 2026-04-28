@@ -46,7 +46,7 @@ RSpec.describe 'Api::V1::Accounts', type: :request do
 
     it 'returns 422 with missing required fields' do
       post '/api/v1/accounts', params: { account: { name: '' } }, headers: headers
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 

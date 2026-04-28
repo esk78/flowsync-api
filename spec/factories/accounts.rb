@@ -24,5 +24,9 @@ FactoryBot.define do
     trait :needs_sync do
       synced_at { 2.hours.ago }
     end
+
+    trait :stale do
+      synced_at { 1.day.ago }
+    end
   end
 end

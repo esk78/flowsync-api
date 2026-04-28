@@ -57,7 +57,7 @@ module Api
 
       # Gate the entire controller behind the subscription plan feature flag
       def require_predictions_feature!
-        return if current_user.subscription.features[:predictions]
+        return if current_user.subscription&.features&.dig(:predictions)
 
         render_error(
           'payment_required',

@@ -30,6 +30,21 @@ services:
       - redis
     command: bundle exec sidekiq -C config/sidekiq.yml
 
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - .:/app
+      - bundle_cache:/usr/local/bundle
+    env_file:
+      - ./.env.test
+    environment:
+      - RAILS_ENV=test
+    depends_on:
+      - postgres
+      - redis
+    command: sh -c "bundle exec rails db:prepare && bundle exec rspec"
 
   postgres:
     image: postgres:16-alpine

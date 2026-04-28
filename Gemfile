@@ -28,7 +28,7 @@ gem 'sidekiq-scheduler', '~> 5.0'
 gem 'kaminari',        '~> 1.2'
 
 # CORS
-gem 'rack-cors',       '~> 2.0'
+gem 'rack-cors',       '~> 3.0'
 
 # HTTP client for bank API calls
 gem 'faraday',         '~> 2.10'

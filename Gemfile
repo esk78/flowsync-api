@@ -8,7 +8,7 @@ ruby '~> 3.3.0'
 gem 'rails', '~> 7.2'
 gem 'bootsnap', require: false
 gem 'pg', '~> 1.5'
-gem 'puma', '~> 6.4'
+gem 'puma', '~> 8.0'
 
 # Authentication
 gem 'devise', '~> 4.9'

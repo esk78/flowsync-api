@@ -31,7 +31,7 @@ gem 'kaminari',        '~> 1.2'
 gem 'rack-cors',       '~> 2.0'
 
 # HTTP client for bank API calls
-gem 'faraday',         '~> 2.10'
+gem 'faraday',         '~> 2.14'
 gem 'faraday-retry',   '~> 2.2'
 
 # Environment variables

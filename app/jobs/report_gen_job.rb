@@ -9,7 +9,7 @@ class ReportGenJob < ApplicationJob
   def perform(report_id)
     report = Report.find(report_id)
     ReportGeneratorService.new(report).call
-  rescue => e
+  rescue
     # Mark the report as failed so the frontend can show an error state
     report&.update!(status: :failed)
     raise

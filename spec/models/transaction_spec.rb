@@ -54,4 +54,23 @@ RSpec.describe Transaction, type: :model do
       expect(build(:transaction, :income)).not_to be_debit
     end
   end
+
+  describe 'aggregate helpers' do
+    let(:account) { create(:account) }
+
+    it 'sums confirmed income and expenses for a period' do
+      create(:transaction, :income, account:, amount: 100, occurred_on: Date.current)
+      create(:transaction, account:, amount: -40, occurred_on: Date.current)
+      create(:transaction, :pending, account:, amount: -10, occurred_on: Date.current)
+
+      expect(described_class.total_income(from: 1.day.ago, to: Date.current)).to eq(100)
+      expect(described_class.total_expenses(from: 1.day.ago, to: Date.current)).to eq(40)
+    end
+
+    it 'treats negative transfers as debits' do
+      transaction = build(:transaction, direction: :transfer, amount: -20)
+
+      expect(transaction).to be_debit
+    end
+  end
 end

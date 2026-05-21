@@ -126,4 +126,42 @@ RSpec.describe 'Api::V1::Auth', type: :request do
       expect(response).to have_http_status(:unauthorized)
     end
   end
+
+  describe 'PATCH /api/v1/auth/me' do
+    let(:user) { create(:user, full_name: 'Old Name', phone: '+380991111111', plan: :free) }
+
+    it 'updates full_name and phone' do
+      patch '/api/v1/auth/me',
+            params:  { user: { full_name: 'New Name', phone: '+380992222222' } },
+            headers: auth_headers(user)
+
+      expect(response).to have_http_status(:ok)
+      expect(user.reload).to have_attributes(full_name: 'New Name', phone: '+380992222222')
+    end
+
+    it 'does not update protected fields' do
+      original_email = user.email
+
+      patch '/api/v1/auth/me',
+            params:  {
+              user: {
+                email:    'changed@example.test',
+                password: 'NewPassword1!',
+                plan:     'pro'
+              }
+            },
+            headers: auth_headers(user)
+
+      expect(response).to have_http_status(:ok)
+      expect(user.reload).to have_attributes(email: original_email, plan: 'free')
+    end
+
+    it 'returns 422 for invalid profile data' do
+      patch '/api/v1/auth/me',
+            params:  { user: { full_name: '', phone: 'bad' } },
+            headers: auth_headers(user)
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
 end

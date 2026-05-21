@@ -11,6 +11,10 @@ module Api
 
         private
 
+        def sign_up(resource_name, resource)
+          sign_in(resource_name, resource, store: false)
+        end
+
         # Only allow safe params for new user sign-up
         def sign_up_params
           params.require(:user).permit(:full_name, :email, :password, :phone)
@@ -26,6 +30,14 @@ module Api
           else
             render_unprocessable(resource.errors.messages)
           end
+        end
+
+        def render_unprocessable(errors)
+          render json: {
+            errors: errors.map { |field, messages|
+              { status: '422', title: 'Unprocessable entity', detail: "#{field} #{messages.join(', ')}" }
+            }
+          }, status: :unprocessable_content
         end
       end
     end

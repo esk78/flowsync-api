@@ -39,9 +39,9 @@ gem 'faraday-retry',   '~> 2.2'
 gem 'dotenv-rails',    '~> 3.1'
 
 # Monitoring
-gem 'sentry-ruby',     '~> 5.20'
-gem 'sentry-rails',    '~> 5.20'
-gem 'sentry-sidekiq',  '~> 5.20'
+gem 'sentry-ruby',     '~> 6.5'
+gem 'sentry-rails',    '~> 6.5'
+gem 'sentry-sidekiq',  '~> 6.5'
 
 group :development, :test do
   gem 'rspec-rails',    '~> 6.1'

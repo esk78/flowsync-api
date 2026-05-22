@@ -48,7 +48,15 @@ module Api
       # Only category and description are user-editable —
       # amount, direction and occurred_on come from the bank and are immutable
       def transaction_update_params
-        params.require(:transaction).permit(:category_id, :description)
+        permitted = params.require(:transaction).permit(:category_id, :description)
+        permitted[:category_id] = permitted_category_id(permitted[:category_id]) if permitted.key?(:category_id)
+        permitted
+      end
+
+      def permitted_category_id(category_id)
+        return nil if category_id.blank?
+
+        Category.for_user(current_user).find(category_id).id
       end
 
       # Build a filtered relation from optional query params

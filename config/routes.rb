@@ -7,10 +7,12 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      # Auth controller routes (simulated, no devise_for)
-      post "auth/login", to: "auth/sessions#create"
-      delete "auth/logout", to: "auth/sessions#destroy"
-      post "auth/register", to: "auth/registrations#create"
+      devise_scope :user do
+        post "auth/login", to: "auth/sessions#create"
+        delete "auth/logout", to: "auth/sessions#destroy"
+        post "auth/register", to: "auth/registrations#create"
+      end
+
       get "auth/me", to: "auth/me#show"
       patch "auth/me", to: "auth/me#update"
 

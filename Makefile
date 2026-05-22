@@ -17,9 +17,13 @@ seed:
 	docker compose exec api bundle exec rails db:seed
 
 test:
-	docker compose run --rm \
-	  -e RAILS_ENV=test \
-	  api bundle exec rspec --format documentation
+	docker compose run --rm tests
+
+test-shell:
+	docker compose run --rm tests sh
+
+test-command:
+	docker compose run --rm tests sh -c "bundle exec rails db:prepare && bundle exec rspec $(RSPEC_ARGS)"
 
 lint:
 	docker compose run --rm api bundle exec rubocop --parallel

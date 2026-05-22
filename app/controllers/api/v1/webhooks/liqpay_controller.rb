@@ -13,6 +13,8 @@ module Api
         def receive
           Subscriptions::ProcessLiqpayWebhookService.call(decoded_data)
           head :ok
+        rescue JSON::ParserError, ArgumentError
+          render_error('bad_request', 'Invalid LiqPay payload', :bad_request)
         end
 
         private
@@ -29,7 +31,9 @@ module Api
         end
 
         def decoded_data
-          JSON.parse(Base64.decode64(params[:data]))
+          raise ArgumentError if params[:data].blank?
+
+          JSON.parse(Base64.strict_decode64(params[:data]))
         end
 
         def liqpay_private_key

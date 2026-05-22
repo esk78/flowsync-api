@@ -49,9 +49,14 @@ FactoryBot.define do
 
     # Skip heavy after_create callbacks in pure model unit tests
     trait :without_callbacks do
-      after(:build) do |user|
-        user.class.skip_callback(:create, :after, :seed_system_categories, raise: false)
-        user.class.skip_callback(:create, :after, :create_default_subscription, raise: false)
+      before(:create) do
+        User.skip_callback(:create, :after, :create_default_subscription, raise: false)
+        User.skip_callback(:create, :after, :seed_system_categories, raise: false)
+      end
+
+      after(:create) do
+        User.set_callback(:create, :after, :create_default_subscription)
+        User.set_callback(:create, :after, :seed_system_categories)
       end
     end
   end

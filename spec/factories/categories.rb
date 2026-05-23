@@ -4,6 +4,7 @@ FactoryBot.define do
   factory :category do
     user
     sequence(:name) { |n| "#{Faker::Commerce.department(max: 1)} #{n}" }
+    sequence(:slug) { |n| "category-#{n}" }
     icon      { '📦' }
     color     { '#1D9E75' }
     kind      { :expense }

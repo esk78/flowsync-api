@@ -49,6 +49,12 @@ Rails.application.routes.draw do
             post :unblock
           end
         end
+
+        resources :categories, only: %i[index create update destroy] do
+          collection do
+            post :sync
+          end
+        end
       end
 
       post "webhooks/liqpay", to: "webhooks/liqpay#receive"

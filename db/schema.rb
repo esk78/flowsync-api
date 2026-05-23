@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 8) do
+ActiveRecord::Schema[7.2].define(version: 9) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -38,8 +38,11 @@ ActiveRecord::Schema[7.2].define(version: 8) do
     t.boolean "is_system", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "slug", null: false
     t.index "lower((name)::text), user_id", name: "index_categories_on_lower_name_and_user_id", unique: true
     t.index ["is_system"], name: "index_categories_on_is_system"
+    t.index ["slug"], name: "index_categories_on_template_slug", unique: true, where: "(user_id IS NULL)"
+    t.index ["user_id", "slug"], name: "index_categories_on_user_id_and_slug", unique: true, where: "(user_id IS NOT NULL)"
     t.index ["user_id"], name: "index_categories_on_user_id"
   end
 

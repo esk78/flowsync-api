@@ -56,7 +56,14 @@ class User < ApplicationRecord
   # Copy system categories so every user has the same default set
   def seed_system_categories
     Category.system_defaults.each do |cat|
-      categories.create!(name: cat.name, icon: cat.icon, color: cat.color, is_system: true)
+      categories.create!(
+        name: cat.name,
+        slug: cat.slug,
+        icon: cat.icon,
+        color: cat.color,
+        kind: cat.kind,
+        is_system: true
+      )
     end
   end
 end

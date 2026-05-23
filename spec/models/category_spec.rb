@@ -33,4 +33,38 @@ RSpec.describe Category, type: :model do
     expect(own).to be_deletable
     expect(system).not_to be_deletable
   end
+
+  describe 'slug' do
+    it 'requires a nonblank slug' do
+      category = build(:category, slug: '')
+
+      expect(category).not_to be_valid
+      expect(category.errors[:slug]).to include("can't be blank")
+    end
+
+    it 'generates a slug when one is not provided' do
+      category = build(:category, name: 'Office Supplies', slug: nil)
+
+      expect(category).to be_valid
+      expect(category.slug).to eq('office-supplies')
+    end
+
+    it 'requires unique template slugs' do
+      create(:category, user: nil, is_system: true, slug: 'salary')
+      duplicate = build(:category, user: nil, is_system: true, slug: 'salary')
+
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors[:slug]).to include('already exists')
+    end
+
+    it 'allows different users to share the same slug' do
+      first = create(:user)
+      second = create(:user)
+
+      create(:category, user: first, is_system: true, slug: 'salary')
+      category = build(:category, user: second, is_system: true, slug: 'salary')
+
+      expect(category).to be_valid
+    end
+  end
 end

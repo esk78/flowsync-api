@@ -7,7 +7,7 @@ module Api
 
       set_type :category
 
-      attributes :name, :icon, :color, :kind, :is_system, :created_at
+      attributes :name, :slug, :icon, :color, :kind, :is_system, :created_at
 
       # Tell the frontend whether this category can be modified or removed
       attribute :deletable do |category|

@@ -8,15 +8,26 @@ module Ai
       @client = client
     end
 
-    def complete(_prompt)
+    def complete(prompt)
       raise NonRetryableProviderError, 'missing active AI client' unless @client
 
-      raise NonRetryableProviderError, 'AI provider adapters are not configured'
+      adapter.complete(prompt)
     end
 
     def test
       complete('Return {"ok":true} as JSON.')
       true
+    end
+
+    private
+
+    def adapter
+      case @client.provider
+      when 'anthropic' then Adapters::AnthropicAdapter.new(@client)
+      when 'openai' then Adapters::OpenaiAdapter.new(@client)
+      when 'openai_compatible' then Adapters::OpenaiCompatibleAdapter.new(@client)
+      else raise NonRetryableProviderError, 'unsupported AI provider'
+      end
     end
   end
 end

@@ -8,10 +8,10 @@ ruby '~> 3.3.0'
 gem 'rails', '~> 7.2'
 gem 'bootsnap', require: false
 gem 'pg', '~> 1.5'
-gem 'puma', '~> 6.4'
+gem 'puma', '~> 8.0'
 
 # Authentication
-gem 'devise', '~> 4.9'
+gem 'devise', '~> 5.0'
 gem 'devise-jwt', '~> 0.12'
 
 # Authorization
@@ -23,16 +23,16 @@ gem 'jsonapi-serializer', '~> 2.2'
 # Background jobs
 gem 'connection_pool', '~> 2.4'
 gem 'sidekiq',         '~> 7.3'
-gem 'sidekiq-scheduler', '~> 5.0'
+gem 'sidekiq-scheduler', '~> 6.0'
 
 # Pagination
 gem 'kaminari',        '~> 1.2'
 
 # CORS
-gem 'rack-cors',       '~> 2.0'
+gem 'rack-cors',       '~> 3.0'
 
 # HTTP client for bank API calls
-gem 'faraday',         '~> 2.10'
+gem 'faraday',         '~> 2.14'
 gem 'faraday-retry',   '~> 2.2'
 
 # Environment variables
@@ -44,10 +44,10 @@ gem 'sentry-rails',    '~> 5.20'
 gem 'sentry-sidekiq',  '~> 5.20'
 
 group :development, :test do
-  gem 'rspec-rails',    '~> 6.1'
+  gem 'rspec-rails',    '~> 8.0'
   gem 'factory_bot_rails', '~> 6.4'
   gem 'faker',          '~> 3.3'
-  gem 'shoulda-matchers', '~> 6.1'
+  gem 'shoulda-matchers', '~> 7.0'
   gem 'database_cleaner-active_record', '~> 2.1'
   gem 'rubocop-rails-omakase', require: false
   gem 'rubocop-rspec',   require: false

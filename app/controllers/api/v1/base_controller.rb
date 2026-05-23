@@ -6,7 +6,9 @@ module Api
       include Devise::Controllers::Helpers
       include Pundit::Authorization
 
+      prepend_before_action :reject_blocked_jwt_user!
       before_action :authenticate_user!
+      before_action :reject_blocked_user!
 
       # Pundit: rescue unauthorized access and return 403
       rescue_from Pundit::NotAuthorizedError, with: :render_forbidden
@@ -50,6 +52,25 @@ module Api
             { status: '422', title: 'Unprocessable entity', detail: "#{field} #{messages.join(', ')}" }
           }
         }, status: :unprocessable_content
+      end
+
+      def reject_blocked_user!
+        return unless current_user&.blocked?
+
+        render_error('forbidden', 'Your account is blocked', :forbidden)
+      end
+
+      def reject_blocked_jwt_user!
+        token = Warden::JWTAuth::HeaderParser.from_env(request.env)
+        return if token.blank?
+
+        user = Warden::JWTAuth::UserDecoder.new.call(token, :user, nil)
+        return unless user&.blocked?
+
+        render_error('forbidden', 'Your account is blocked', :forbidden)
+      rescue JWT::DecodeError, Warden::JWTAuth::Errors::RevokedToken, Warden::JWTAuth::Errors::NilUser,
+             Warden::JWTAuth::Errors::WrongScope, Warden::JWTAuth::Errors::WrongAud
+        nil
       end
     end
   end

@@ -11,6 +11,8 @@ module Api
                  :email,
                  :phone,
                  :plan,
+                 :role,
+                 :blocked_at,
                  :confirmed_at,
                  :created_at
 

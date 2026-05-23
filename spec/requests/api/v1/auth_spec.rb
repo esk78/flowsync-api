@@ -88,6 +88,17 @@ RSpec.describe 'Api::V1::Auth', type: :request do
       expect(response.media_type).to eq('application/json')
       expect(json_body).to be_present
     end
+
+    it 'does not issue a JWT when a blocked user logs in' do
+      user.update!(blocked_at: Time.current)
+
+      post '/api/v1/auth/login',
+           params:  { user: { email: user.email, password: 'Password1!' } },
+           headers: json_headers
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(json_body.dig(:meta, :token)).to be_nil
+    end
   end
 
   describe 'GET /api/v1/auth/me' do
@@ -105,6 +116,16 @@ RSpec.describe 'Api::V1::Auth', type: :request do
       get '/api/v1/auth/me', headers: json_headers
 
       expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'returns 403 when an already-authenticated user becomes blocked' do
+      token_headers = auth_headers(user)
+      user.update!(blocked_at: Time.current)
+
+      get '/api/v1/auth/me', headers: json_headers.merge(token_headers)
+
+      expect(response).to have_http_status(:forbidden)
+      expect(json_errors.first[:detail]).to include('blocked')
     end
   end
 

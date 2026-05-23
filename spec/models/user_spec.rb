@@ -28,4 +28,26 @@ RSpec.describe User, type: :model do
 
     expect(user.categories.find_by(name: 'System Food')).to be_present
   end
+
+  describe 'admin role and blocking' do
+    it { is_expected.to define_enum_for(:role).with_values(user: 0, admin: 1).backed_by_column_of_type(:integer) }
+
+    it 'defaults to user role' do
+      expect(create(:user)).to be_user
+    end
+
+    it 'reports blocked state from blocked_at' do
+      user = build(:user, blocked_at: Time.current)
+
+      expect(user).to be_blocked
+    end
+
+    it 'keeps Devise authentication active for unblocked users' do
+      expect(build(:user)).to be_active_for_authentication
+    end
+
+    it 'makes blocked users inactive for Devise login' do
+      expect(build(:user, blocked_at: Time.current)).not_to be_active_for_authentication
+    end
+  end
 end

@@ -43,6 +43,8 @@ Rails.application.routes.draw do
       end
 
       namespace :admin do
+        get 'dashboard', to: 'dashboard#show'
+
         resources :users, only: %i[index show update] do
           member do
             post :block

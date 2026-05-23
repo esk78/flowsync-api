@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_dependency 'ai/errors'
+
 module Api
   module V1
     module Admin

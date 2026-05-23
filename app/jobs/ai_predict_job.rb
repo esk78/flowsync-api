@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_dependency 'ai/errors'
+
 class AiPredictJob < ApplicationJob
   queue_as :low
 

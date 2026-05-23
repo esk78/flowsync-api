@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_dependency 'ai/errors'
+
 module Ai
   class CashFlowPredictorService
     HORIZON_DAYS  = 14   # how many days ahead to predict

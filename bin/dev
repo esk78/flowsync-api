@@ -1,2 +1,2 @@
-#!3.3.0
+#!/usr/bin/env ruby
 exec "./bin/rails", "server", *ARGV

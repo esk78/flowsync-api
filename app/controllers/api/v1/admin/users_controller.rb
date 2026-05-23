@@ -28,7 +28,16 @@ module Api
         def update
           authorize [:admin, @user]
 
-          result = ::Admin::UpdateUserService.new(@user, user_params).call
+          role = requested_role
+          if role_requested? && User.roles.exclude?(role)
+            render_unprocessable(role: ['is not included in the list'])
+            return
+          end
+
+          attributes = user_params
+          attributes[:role] = role if role_requested?
+
+          result = ::Admin::UpdateUserService.new(@user, attributes).call
           if result.success?
             render json: Api::V1::Admin::UserSerializer.new(result.user).serializable_hash
           else
@@ -62,7 +71,15 @@ module Api
         end
 
         def user_params
-          params.require(:user).permit(:full_name, :email, :phone, :plan, :role)
+          params.require(:user).permit(:full_name, :email, :phone, :plan)
+        end
+
+        def role_requested?
+          params.require(:user).key?(:role)
+        end
+
+        def requested_role
+          params.require(:user)[:role].to_s
         end
 
         def filter_blocked(users)

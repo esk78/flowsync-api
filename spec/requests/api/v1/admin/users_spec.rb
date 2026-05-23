@@ -67,6 +67,18 @@ RSpec.describe 'Api::V1::Admin::Users', type: :request do
       expect(user.subscription.reload.plan).to eq('pro')
     end
 
+    it 'rejects invalid role changes' do
+      user = create(:user)
+
+      patch "/api/v1/admin/users/#{user.id}",
+            params:  { user: { role: 'owner' } },
+            headers: auth_headers(admin)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(json_errors.first[:detail]).to eq('role is not included in the list')
+      expect(user.reload).to be_user
+    end
+
     it 'makes prediction and report access observe the updated subscription plan immediately' do
       user = create(:user, plan: :free)
       expect(user.subscription).to be_free

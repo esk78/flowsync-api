@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_dependency 'ai/errors'
+
 module Ai
   class CashFlowPredictorService
     HORIZON_DAYS  = 14   # how many days ahead to predict
@@ -10,14 +12,10 @@ module Ai
     end
 
     def call
-      prediction = @user.predictions.create!(
-        predicted_for: HORIZON_DAYS.days.from_now.to_date,
-        status:        :processing
-      )
-
       result = run_prediction
 
-      prediction.update!(
+      prediction = @user.predictions.create!(
+        predicted_for:      HORIZON_DAYS.days.from_now.to_date,
         projected_balance: result[:projected_balance],
         risk_score:        result[:risk_score],
         factors:           result[:factors],
@@ -28,7 +26,11 @@ module Ai
       AlertJob.perform_later(@user.id, prediction.id) if prediction.high_risk?
 
       prediction
-    rescue => e
+    rescue Ai::ProviderError
+      raise
+    rescue JSON::ParserError => e
+      raise Ai::NonRetryableProviderError, "AI returned invalid JSON: #{e.message}"
+    rescue StandardError => e
       Rails.logger.error "CashFlowPredictorService failed for user #{@user.id}: #{e.message}"
       raise
     end
@@ -66,19 +68,11 @@ module Ai
     end
 
     def call_ai_api(prompt)
-      client   = Anthropic::Client.new(api_key: ENV.fetch('ANTHROPIC_API_KEY'))
-      response = client.messages(
-        model:      'claude-sonnet-4-20250514',
-        max_tokens: 1024,
-        messages:   [{ role: 'user', content: prompt }]
-      )
-      response.content.first.text
+      Ai::ProviderDispatcher.new.complete(prompt)
     end
 
     def parse_response(raw)
       JSON.parse(raw, symbolize_names: true)
-    rescue JSON::ParserError => e
-      raise "AI returned invalid JSON: #{e.message}"
     end
 
     def recent_transactions_summary

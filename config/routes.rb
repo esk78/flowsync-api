@@ -42,6 +42,30 @@ Rails.application.routes.draw do
         end
       end
 
+      namespace :admin do
+        get 'dashboard', to: 'dashboard#show'
+
+        resources :users, only: %i[index show update] do
+          member do
+            post :block
+            post :unblock
+          end
+        end
+
+        resources :categories, only: %i[index create update destroy] do
+          collection do
+            post :sync
+          end
+        end
+
+        resources :ai_clients, except: %i[new edit] do
+          member do
+            post :activate
+            post :test
+          end
+        end
+      end
+
       post "webhooks/liqpay", to: "webhooks/liqpay#receive"
     end
   end

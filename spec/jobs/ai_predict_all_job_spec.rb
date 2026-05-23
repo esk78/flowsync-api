@@ -7,6 +7,7 @@ RSpec.describe AiPredictAllJob, type: :job do
     free = create(:user)
     starter = create(:user, :starter)
     pro = create(:user, :pro)
+    blocked = create(:user, :starter, :blocked)
 
     expect {
       described_class.perform_now
@@ -15,5 +16,6 @@ RSpec.describe AiPredictAllJob, type: :job do
 
     queued_args = ActiveJob::Base.queue_adapter.enqueued_jobs.map { |job| job[:args] }
     expect(queued_args).not_to include([free.id])
+    expect(queued_args).not_to include([blocked.id])
   end
 end

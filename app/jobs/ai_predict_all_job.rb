@@ -8,6 +8,7 @@ class AiPredictAllJob < ApplicationJob
   def perform
     User
       .joins(:subscription)
+      .where(users: { blocked_at: nil })
       .where(subscriptions: { plan: [Subscription.plans[:starter], Subscription.plans[:pro]] })
       .find_each do |user|
       AiPredictJob.perform_later(user.id)

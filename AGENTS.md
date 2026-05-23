@@ -24,6 +24,10 @@ Follow standard Rails naming: singular models such as `Transaction`, plural cont
 
 RSpec is the test framework. Place request specs under `spec/requests/api/v1`, model specs under `spec/models`, and FactoryBot definitions in `spec/factories`. Name files with the `_spec.rb` suffix. Use `spec/support` helpers for authentication, JSON parsing, database cleaning, and Shoulda Matchers. For API changes, cover status codes, response shape, authorization, and important side effects.
 
+## Planning Guidelines
+
+When planning non-trivial implementation work, use review subagents to critique the plan before execution. Have them look for missed requirements, risk areas, integration concerns, and necessary tests.
+
 ## Commit & Pull Request Guidelines
 
 The current Git history uses short, lowercase summaries such as `small fixes`; keep messages concise and imperative when possible. Pull requests should describe the change, list test commands run, mention migrations or new environment variables, and link related issues. Include sample requests/responses for API behavior changes.

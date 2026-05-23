@@ -7,6 +7,16 @@ FactoryBot.define do
     password  { 'Password1!' }
     phone     { '+380991234567' }
     plan      { :free }
+    role      { :user }
+    blocked_at { nil }
+
+    trait :admin do
+      role { :admin }
+    end
+
+    trait :blocked do
+      blocked_at { Time.current }
+    end
 
     # Skip after_create callbacks in unit tests that don't need them
     trait :starter do

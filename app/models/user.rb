@@ -28,10 +28,23 @@ class User < ApplicationRecord
 
   # Enums
   enum :plan, { free: 0, starter: 1, pro: 2 }, default: :free
+  enum :role, { user: 0, admin: 1 }, default: :user
 
   # Callbacks
   after_create :create_default_subscription
   after_create :seed_system_categories
+
+  def blocked?
+    blocked_at.present?
+  end
+
+  def active_for_authentication?
+    super && !blocked?
+  end
+
+  def inactive_message
+    blocked? ? :invalid : super
+  end
 
   private
 
@@ -43,7 +56,14 @@ class User < ApplicationRecord
   # Copy system categories so every user has the same default set
   def seed_system_categories
     Category.system_defaults.each do |cat|
-      categories.create!(name: cat.name, icon: cat.icon, color: cat.color, is_system: true)
+      categories.create!(
+        name: cat.name,
+        slug: cat.slug,
+        icon: cat.icon,
+        color: cat.color,
+        kind: cat.kind,
+        is_system: true
+      )
     end
   end
 end

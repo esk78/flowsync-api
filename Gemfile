@@ -51,6 +51,7 @@ group :development, :test do
   gem 'database_cleaner-active_record', '~> 2.1'
   gem 'rubocop-rails-omakase', require: false
   gem 'rubocop-rspec',   require: false
+  gem 'brakeman', require: false
 end
 
 group :test do

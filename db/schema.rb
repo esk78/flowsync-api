@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 9) do
+ActiveRecord::Schema[7.2].define(version: 10) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -27,6 +27,24 @@ ActiveRecord::Schema[7.2].define(version: 9) do
     t.datetime "updated_at", null: false
     t.index ["user_id", "bank_slug"], name: "index_accounts_on_user_id_and_bank_slug", unique: true
     t.index ["user_id"], name: "index_accounts_on_user_id"
+  end
+
+  create_table "ai_clients", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "provider", null: false
+    t.string "model", null: false
+    t.string "base_url"
+    t.text "api_key", null: false
+    t.boolean "enabled", default: true, null: false
+    t.boolean "active", default: false, null: false
+    t.integer "max_tokens", default: 1024, null: false
+    t.decimal "temperature", precision: 3, scale: 2, default: "0.2", null: false
+    t.integer "timeout_seconds", default: 30, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_ai_clients_on_single_active", unique: true, where: "(active = true)"
+    t.index ["provider"], name: "index_ai_clients_on_provider"
+    t.check_constraint "NOT (active = true AND enabled = false)", name: "ai_clients_active_requires_enabled"
   end
 
   create_table "categories", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

@@ -55,6 +55,13 @@ Rails.application.routes.draw do
             post :sync
           end
         end
+
+        resources :ai_clients, except: %i[new edit] do
+          member do
+            post :activate
+            post :test
+          end
+        end
       end
 
       post "webhooks/liqpay", to: "webhooks/liqpay#receive"

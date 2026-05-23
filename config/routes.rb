@@ -42,6 +42,15 @@ Rails.application.routes.draw do
         end
       end
 
+      namespace :admin do
+        resources :users, only: %i[index show update] do
+          member do
+            post :block
+            post :unblock
+          end
+        end
+      end
+
       post "webhooks/liqpay", to: "webhooks/liqpay#receive"
     end
   end

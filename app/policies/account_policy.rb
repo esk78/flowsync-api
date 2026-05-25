@@ -4,6 +4,7 @@ class AccountPolicy < ApplicationPolicy
   def index?   = true  # scope handles the actual filtering
   def show?    = owner?
   def create?  = true  # any authenticated user can add accounts
+  def preview? = true
   def update?  = owner?
   def destroy? = owner?
   def sync?    = owner?

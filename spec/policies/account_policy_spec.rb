@@ -14,6 +14,7 @@ RSpec.describe AccountPolicy do
     expect(policy).to be_update
     expect(policy).to be_destroy
     expect(policy).to be_sync
+    expect(policy).to be_preview
   end
 
   it 'denies other users' do

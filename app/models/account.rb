@@ -18,10 +18,11 @@ class Account < ApplicationRecord
   validates :bank_slug,    presence: true, inclusion: { in: SUPPORTED_BANKS }
   validates :access_token, presence: true
   validates :balance,      numericality: true
+  validates :external_account_id, presence: true
 
-  # A user cannot connect the same bank account twice
-  validates :bank_slug, uniqueness: {
-    scope:   :user_id,
+  # A user can connect several accounts from a bank, but not the same external one twice.
+  validates :external_account_id, uniqueness: {
+    scope:   %i[user_id bank_slug],
     message: 'is already connected'
   }
 

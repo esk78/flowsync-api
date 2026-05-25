@@ -17,6 +17,10 @@ Rails.application.routes.draw do
       patch "auth/me", to: "auth/me#update"
 
       resources :accounts, except: %i[new edit] do
+        collection do
+          post :preview
+        end
+
         member do
           post :sync
         end

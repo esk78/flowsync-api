@@ -7,7 +7,15 @@ module Api
 
       set_type :account
 
-      attributes :name, :bank_slug, :currency, :balance, :synced_at, :created_at
+      attributes :name,
+                 :bank_slug,
+                 :currency,
+                 :balance,
+                 :synced_at,
+                 :created_at,
+                 :external_account_label,
+                 :external_account_mask,
+                 :external_account_owner
 
       # Never expose access_token — it's a sensitive bank credential
       attribute :sync_status do |account|

@@ -8,6 +8,11 @@ FactoryBot.define do
     currency     { :UAH }
     balance      { Faker::Number.decimal(l_digits: 4, r_digits: 2) }
     access_token { SecureRandom.hex(20) }
+    sequence(:external_account_id) { |n| "external-account-#{n}" }
+    external_account_label { "#{bank_slug} account" }
+    external_account_mask  { '••••1234' }
+    external_account_owner { nil }
+    external_account_iban  { nil }
 
     trait :monobank do
       bank_slug { 'monobank' }

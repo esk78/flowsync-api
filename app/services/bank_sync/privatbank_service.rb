@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_dependency Rails.root.join('app/services/bank_accounts/errors').to_s
+
 module BankSync
   class PrivatbankService < BaseBankService
     API_URL = 'https://acp.privatbank.ua/api'.freeze
@@ -20,19 +22,39 @@ module BankSync
 
       response = client.get(
         '/statements/transactions',
+        acc:       account_filter,
         startDate: date_from,
         endDate:   date_to,
         limit:     100
       )
+      ensure_account_filter_supported!(response.body)
 
       transactions = response.body.dig('StatementsResponse', 'statements') || []
       transactions.each { |item| upsert_transaction(map_transaction(item)) }
     end
 
     def update_account_balance
-      response = client.get('/statements/balance')
+      response = client.get('/statements/balance', acc: account_filter)
+      ensure_account_filter_supported!(response.body)
+
       balance  = response.body.dig('StatementsResponse', 'balance').to_f
       update_balance(balance)
+    end
+
+    def account_filter
+      @account_filter ||= begin
+        value = @account.external_account_iban.presence || @account.external_account_id.presence
+        raise BankAccounts::AccountNotFoundError, 'PrivatBank account filter is required' if value.blank?
+
+        value
+      end
+    end
+
+    def ensure_account_filter_supported!(body)
+      message = [body['error'], body['Error'], body.dig('StatementsResponse', 'error')].compact.join(' ')
+      return unless message.match?(/acc|account|рахунок|счет/i)
+
+      raise BankAccounts::AccountFilterUnsupportedError, message
     end
 
     # Map PrivatBank API fields to our Transaction attributes

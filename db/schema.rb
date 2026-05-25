@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 10) do
+ActiveRecord::Schema[7.2].define(version: 11) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -25,7 +25,12 @@ ActiveRecord::Schema[7.2].define(version: 10) do
     t.datetime "synced_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["user_id", "bank_slug"], name: "index_accounts_on_user_id_and_bank_slug", unique: true
+    t.string "external_account_id", null: false
+    t.string "external_account_label"
+    t.string "external_account_mask"
+    t.string "external_account_iban"
+    t.string "external_account_owner"
+    t.index ["user_id", "bank_slug", "external_account_id"], name: "index_accounts_on_user_bank_external_account", unique: true
     t.index ["user_id"], name: "index_accounts_on_user_id"
   end
 

@@ -22,7 +22,7 @@ gem 'jsonapi-serializer', '~> 2.2'
 
 # Background jobs
 gem 'connection_pool', '~> 2.4'
-gem 'sidekiq',         '~> 7.3'
+gem 'sidekiq',         '~> 8.0'
 gem 'sidekiq-scheduler', '~> 6.0'
 
 # Pagination

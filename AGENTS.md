@@ -28,6 +28,7 @@ RSpec is the test framework. Place request specs under `spec/requests/api/v1`, a
 ## Planning Guidelines
 
 When planning non-trivial implementation work, use review subagents to critique the plan before execution. Have them look for missed requirements, risk areas, integration concerns, and necessary tests.
+When executing an implementation plan, create a new Git branch before making code changes.
 
 ## Commit & Pull Request Guidelines
 

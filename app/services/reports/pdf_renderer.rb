@@ -8,6 +8,20 @@ module Reports
   class PdfRenderer
     UNCATEGORIZED = 'Uncategorized'
     MAX_DESCRIPTION_LENGTH = 60
+    UTF8_FONT_FAMILIES = [
+      {
+        normal: '/usr/share/fonts/noto/NotoSans-Regular.ttf',
+        bold: '/usr/share/fonts/noto/NotoSans-Bold.ttf'
+      },
+      {
+        normal: '/usr/share/fonts/TTF/DejaVuSans.ttf',
+        bold: '/usr/share/fonts/TTF/DejaVuSans-Bold.ttf'
+      },
+      {
+        normal: '/usr/share/fonts/dejavu/DejaVuSans.ttf',
+        bold: '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf'
+      }
+    ].freeze
 
     def initialize(data)
       @data = data
@@ -17,6 +31,7 @@ module Reports
       FileUtils.mkdir_p(File.dirname(path.to_s))
 
       Prawn::Document.generate(path) do |pdf|
+        configure_fonts(pdf)
         write_title(pdf)
         write_totals(pdf)
         write_category_summary(pdf)
@@ -27,6 +42,20 @@ module Reports
     private
 
     attr_reader :data
+
+    def configure_fonts(pdf)
+      font_paths = utf8_font_paths
+      return unless font_paths
+
+      pdf.font_families.update('ReportSans' => font_paths)
+      pdf.font 'ReportSans'
+    end
+
+    def utf8_font_paths
+      UTF8_FONT_FAMILIES.find do |font_paths|
+        font_paths.values.all? { |path| File.exist?(path) }
+      end
+    end
 
     def write_title(pdf)
       report = data.fetch(:report)

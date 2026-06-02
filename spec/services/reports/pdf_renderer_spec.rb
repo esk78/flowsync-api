@@ -48,4 +48,17 @@ RSpec.describe Reports::PdfRenderer do
     expect(File.size(path)).to be_positive
     expect(File.binread(path, 4)).to eq('%PDF')
   end
+
+  it 'generates PDF content with UTF-8 report text' do
+    user.update!(email: 'читач@example.com')
+    account.update!(name: 'Основний рахунок')
+    food_category.update!(name: 'Їжа')
+    transaction.update!(description: 'Продукти у Львові')
+
+    described_class.new(data).render_to(path)
+
+    expect(File.exist?(path)).to be(true)
+    expect(File.size(path)).to be_positive
+    expect(File.binread(path, 4)).to eq('%PDF')
+  end
 end

@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This is a Rails 7.2 API application on Ruby 3.3. Core code lives in `app/`: REST controllers in `app/controllers/api/v1`, admin REST controllers in `app/controllers/api/v1/admin`, models in `app/models`, serializers in `app/serializers/api/v1`, Pundit policies in `app/policies`, jobs in `app/jobs`, and service objects in `app/services`. Admin services use the `Admin::` namespace under `app/services/admin`. Database files are in `db/`. Configuration is in `config/`, including Sidekiq at `config/sidekiq.yml`. Tests live in `spec/`, with factories in `spec/factories` and shared helpers in `spec/support`.
+This is a Rails 8.1 API application on Ruby 3.3. Core code lives in `app/`: REST controllers in `app/controllers/api/v1`, admin REST controllers in `app/controllers/api/v1/admin`, models in `app/models`, serializers in `app/serializers/api/v1`, Pundit policies in `app/policies`, jobs in `app/jobs`, and service objects in `app/services`. Admin services use the `Admin::` namespace under `app/services/admin`. Database files are in `db/`. Configuration is in `config/`, including Sidekiq at `config/sidekiq.yml`. Tests live in `spec/`, with factories in `spec/factories` and shared helpers in `spec/support`.
 
 ## Build, Test, and Development Commands
 

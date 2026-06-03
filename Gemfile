@@ -13,6 +13,7 @@ gem 'puma', '~> 8.0'
 # Authentication
 gem 'devise', '~> 5.0'
 gem 'devise-jwt', '~> 0.12'
+gem 'jwt', '>= 3.2.0'
 
 # Authorization
 gem 'pundit',          '~> 2.3'
@@ -25,8 +26,8 @@ gem 'prawn', '~> 2.5'
 gem 'prawn-table', '~> 0.2'
 
 # Background jobs
-gem 'connection_pool', '~> 2.4'
-gem 'sidekiq',         '~> 7.3'
+gem 'connection_pool', '~> 3.0'
+gem 'sidekiq',         '~> 8.0'
 gem 'sidekiq-scheduler', '~> 6.0'
 
 # Pagination

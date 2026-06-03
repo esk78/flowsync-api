@@ -31,6 +31,7 @@ RSpec.describe Transaction, type: :model do
     let!(:expense) { create(:transaction, :expense) }
     let!(:income) { create(:transaction, :income) }
     let!(:uncategorized) { create(:transaction, :uncategorized) }
+    let!(:pending) { create(:transaction, :pending) }
 
     it 'filters expenses' do
       expect(Transaction.expenses).to include(expense)
@@ -38,6 +39,15 @@ RSpec.describe Transaction, type: :model do
 
     it 'filters incomes' do
       expect(Transaction.incomes).to include(income)
+    end
+
+    it 'filters confirmed transactions through the enum scope' do
+      expect(Transaction.confirmed).to include(expense, income, uncategorized)
+      expect(Transaction.confirmed).not_to include(pending)
+    end
+
+    it 'filters pending transactions through the enum scope' do
+      expect(Transaction.pending).to contain_exactly(pending)
     end
 
     it 'filters uncategorized' do

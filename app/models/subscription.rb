@@ -14,9 +14,6 @@ class Subscription < ApplicationRecord
   # One subscription record per user enforced at DB and model level
   validates :user_id, uniqueness: true
 
-  # Scopes
-  scope :active, -> { where(status: :active) }
-
   # Helpers
   def expired?
     current_period_end? && current_period_end < Time.current

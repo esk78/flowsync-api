@@ -14,6 +14,13 @@ RSpec.describe Subscription, type: :model do
     expect(duplicate).not_to be_valid
   end
 
+  it 'filters active subscriptions through the enum scope' do
+    active = create(:subscription, user: create(:user, :without_callbacks), status: :active)
+    create(:subscription, user: create(:user, :without_callbacks), status: :cancelled)
+
+    expect(described_class.active).to contain_exactly(active)
+  end
+
   it 'exposes plan features' do
     subscription = create(:user, :pro).subscription
 

@@ -22,7 +22,7 @@ module Api
 
         render json: { meta: { payment_url: result[:payment_url], order_id: result[:order_id] } }
       rescue Subscriptions::InvalidPlanError => e
-        render_error('unprocessable_entity', e.message, :unprocessable_entity)
+        render_error('unprocessable_entity', e.message, :unprocessable_content)
       end
 
       # POST /api/v1/subscription/cancel

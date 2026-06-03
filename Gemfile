@@ -21,7 +21,8 @@ gem 'pundit',          '~> 2.3'
 # Serialization
 gem 'jsonapi-serializer', '~> 2.2'
 
-# PDF rendering
+# Report rendering
+gem 'csv'
 gem 'prawn', '~> 2.5'
 gem 'prawn-table', '~> 0.2'
 

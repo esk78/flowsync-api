@@ -1,69 +1,114 @@
 # frozen_string_literal: true
 
 require 'rails_helper'
+require 'csv'
 
 RSpec.describe ReportGeneratorService do
-  let(:user) { create(:user, :pro) }
-  let(:account) { create(:account, user:) }
+  let(:user) { create(:user, :pro, email: 'report-owner@example.com') }
+  let(:account) { create(:account, user:, name: 'Primary Account') }
+  let(:category) { create(:category, user:, name: 'Consulting') }
   let(:report) do
     create(:report,
            :csv,
            user:,
-           period_start: 1.month.ago.to_date,
-           period_end: Date.current)
+           period_start: Date.new(2026, 5, 1),
+           period_end: Date.new(2026, 5, 31))
   end
-  let(:renderer) { instance_double('Reports::CsvRenderer', render_to: true) }
+  let(:uploaded_files) { {} }
 
   before do
-    stub_const('Reports', Module.new) unless defined?(Reports)
-    stub_const('Reports::CsvRenderer', class_double('Reports::CsvRenderer'))
-    stub_const('Reports::PdfRenderer', class_double('Reports::PdfRenderer'))
-
-    allow(Reports::CsvRenderer).to receive(:new).and_return(renderer)
-    allow(Reports::PdfRenderer).to receive(:new).and_return(renderer)
-    allow(StorageService).to receive(:upload).and_return('https://storage.example/report.csv')
-    allow(File).to receive(:exist?).and_call_original
-    allow(File).to receive(:delete).and_call_original
+    allow(StorageService).to receive(:upload) do |path, key:|
+      uploaded_files[key] = {
+        path:,
+        content: File.binread(path)
+      }
+      "https://storage.example/#{key}"
+    end
   end
 
-  it 'collects confirmed transactions in the report period and uploads CSV output' do
-    included = create(:transaction, :income, account:, amount: 100, occurred_on: 2.days.ago)
-    create(:transaction, :pending, account:, amount: -50, occurred_on: 1.day.ago)
-    create(:transaction, account:, amount: -75, occurred_on: 2.months.ago)
+  after do
+    Dir.glob(Rails.root.join('tmp', "report_#{report.id}.*")).each do |path|
+      File.delete(path) if File.exist?(path)
+    end
+  end
+
+  it 'collects confirmed transactions in the report period, renders CSV output, and uploads it' do
+    income = create(:transaction,
+                    :income,
+                    account:,
+                    category:,
+                    amount: 100,
+                    currency: :UAH,
+                    description: 'Client payment',
+                    occurred_on: Date.new(2026, 5, 10))
+    expense = create(:transaction,
+                     account:,
+                     category:,
+                     amount: -40.5,
+                     currency: :UAH,
+                     description: 'Hosting',
+                     occurred_on: Date.new(2026, 5, 12))
+    create(:transaction,
+           :pending,
+           account:,
+           amount: -50,
+           description: 'Pending ignored',
+           occurred_on: Date.new(2026, 5, 11))
+    create(:transaction,
+           account:,
+           amount: -75,
+           description: 'Old ignored',
+           occurred_on: Date.new(2026, 4, 30))
 
     described_class.new(report).call
 
-    expect(Reports::CsvRenderer).to have_received(:new).with(
-      hash_including(
-        user:,
-        report:,
-        transactions: include(included),
-        total_income: 100,
-        total_expenses: 0
-      )
-    )
-    expect(renderer).to have_received(:render_to).with(Rails.root.join('tmp', "report_#{report.id}.csv"))
+    key = "reports/#{user.id}/#{report.id}/report_#{report.id}.csv"
     expect(StorageService).to have_received(:upload).with(
       Rails.root.join('tmp', "report_#{report.id}.csv").to_s,
-      key: "reports/#{user.id}/#{report.id}/report_#{report.id}.csv"
+      key:
     )
-    expect(report.reload).to have_attributes(status: 'ready', file_url: 'https://storage.example/report.csv')
+    expect(uploaded_files.fetch(key).fetch(:path)).to eq(Rails.root.join('tmp', "report_#{report.id}.csv").to_s)
+    expect(uploaded_files.fetch(key).fetch(:content)).to be_present
+
+    rows = CSV.parse(uploaded_files.fetch(key).fetch(:content))
+    transaction_header_index = rows.index(['Date', 'Account', 'Category', 'Description', 'Direction', 'Currency', 'Amount'])
+    transaction_rows = rows[(transaction_header_index + 1)..]
+
+    expect(rows).to include(
+      ['Total Income', '100.0'],
+      ['Total Expenses', '40.5'],
+      ['Net Amount', '59.5'],
+      ['Consulting', '59.5']
+    )
+    expect(transaction_rows).to contain_exactly(
+      ['2026-05-10', 'Primary Account', 'Consulting', 'Client payment', 'income', 'UAH', income.amount.to_s('F')],
+      ['2026-05-12', 'Primary Account', 'Consulting', 'Hosting', 'expense', 'UAH', expense.amount.to_s('F')]
+    )
+    expect(transaction_rows.flatten).not_to include('Pending ignored', 'Old ignored')
+    expect(report.reload).to have_attributes(status: 'ready', file_url: "https://storage.example/#{key}")
+    expect(File).not_to exist(Rails.root.join('tmp', "report_#{report.id}.csv"))
   end
 
-  it 'uses the PDF renderer for PDF reports' do
+  it 'renders and uploads PDF output for PDF reports' do
     report.update!(format: :pdf)
+    create(:transaction,
+           account:,
+           category:,
+           amount: -42.5,
+           currency: :UAH,
+           description: 'Office supplies',
+           occurred_on: Date.new(2026, 5, 12))
 
     described_class.new(report).call
 
-    expect(Reports::PdfRenderer).to have_received(:new)
-  end
-
-  it 'cleans up generated temp files' do
-    allow(File).to receive(:exist?).and_return(true)
-    allow(File).to receive(:delete)
-
-    described_class.new(report).call
-
-    expect(File).to have_received(:delete).with(Rails.root.join('tmp', "report_#{report.id}.csv").to_s)
+    key = "reports/#{user.id}/#{report.id}/report_#{report.id}.pdf"
+    expect(StorageService).to have_received(:upload).with(
+      Rails.root.join('tmp', "report_#{report.id}.pdf").to_s,
+      key:
+    )
+    expect(uploaded_files.fetch(key).fetch(:content)).to be_present
+    expect(uploaded_files.fetch(key).fetch(:content).byteslice(0, 4)).to eq('%PDF')
+    expect(report.reload).to have_attributes(status: 'ready', file_url: "https://storage.example/#{key}")
+    expect(File).not_to exist(Rails.root.join('tmp', "report_#{report.id}.pdf"))
   end
 end

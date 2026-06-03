@@ -13,7 +13,7 @@ COPY . .
 # Стадія 2 — мінімальний runtime-образ
 FROM ruby:3.3-alpine AS runtime
 
-RUN apk add --no-cache postgresql-client tzdata curl
+RUN apk add --no-cache postgresql-client tzdata ttf-dejavu curl
 
 WORKDIR /app
 

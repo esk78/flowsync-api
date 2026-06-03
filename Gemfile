@@ -20,6 +20,10 @@ gem 'pundit',          '~> 2.3'
 # Serialization
 gem 'jsonapi-serializer', '~> 2.2'
 
+# PDF rendering
+gem 'prawn', '~> 2.5'
+gem 'prawn-table', '~> 0.2'
+
 # Background jobs
 gem 'connection_pool', '~> 2.4'
 gem 'sidekiq',         '~> 7.3'

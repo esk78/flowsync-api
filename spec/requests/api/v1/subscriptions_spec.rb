@@ -30,12 +30,17 @@ RSpec.describe 'Api::V1::Subscriptions', type: :request do
       expect(json_meta[:order_id]).to be_present
     end
 
-    it 'returns 422 for invalid plan name' do
+    it 'returns the existing 422 error contract for invalid plan name' do
       post '/api/v1/subscription/upgrade',
            params:  { plan: 'enterprise' },
            headers: headers
 
       expect(response).to have_http_status(:unprocessable_content)
+      expect(json_errors).to contain_exactly(
+                                status: '422',
+                                title:  'unprocessable_entity',
+                                detail: "'enterprise' is not a valid paid plan"
+                              )
     end
   end
 

@@ -13,6 +13,7 @@ gem 'puma', '~> 8.0'
 # Authentication
 gem 'devise', '~> 5.0'
 gem 'devise-jwt', '~> 0.12'
+gem 'jwt', '>= 3.2.0'
 
 # Authorization
 gem 'pundit',          '~> 2.3'

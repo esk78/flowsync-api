@@ -35,10 +35,6 @@ class Transaction < ApplicationRecord
   scope :incomes,   -> { where(direction: :income) }
   scope :expenses,  -> { where(direction: :expense) }
 
-  # Scopes — status
-  scope :confirmed, -> { where(status: :confirmed) }
-  scope :pending,   -> { where(status: :pending) }
-
   # Scopes — category
   scope :uncategorized, -> { where(category_id: nil) }
   scope :categorized,   -> { where.not(category_id: nil) }

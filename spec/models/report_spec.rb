@@ -16,6 +16,14 @@ RSpec.describe Report, type: :model do
     expect(report.errors[:period_end]).to include('must be after period_start')
   end
 
+  it 'filters ready and processing reports through enum scopes' do
+    ready = create(:report, :ready)
+    processing = create(:report)
+
+    expect(described_class.ready).to contain_exactly(ready)
+    expect(described_class.processing).to contain_exactly(processing)
+  end
+
   it 'detects ready reports only when file_url is present' do
     ready = create(:report, :ready)
     processing = create(:report)

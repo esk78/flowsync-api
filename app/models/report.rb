@@ -12,9 +12,6 @@ class Report < ApplicationRecord
   validates :format, presence: true
   validate  :period_end_after_start
 
-  scope :ready,      -> { where(status: :ready) }
-  scope :processing, -> { where(status: :processing) }
-
   def ready?
     status == 'ready' && file_url.present?
   end

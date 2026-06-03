@@ -16,7 +16,6 @@ class Prediction < ApplicationRecord
   validates :projected_balance, numericality: true, allow_nil: true
 
   scope :recent,    -> { order(created_at: :desc) }
-  scope :high_risk, -> { where(status: :high_risk) }
   scope :for_month, ->(date) { where(predicted_for: date.beginning_of_month..date.end_of_month) }
 
   # Determines risk band from raw score for display purposes

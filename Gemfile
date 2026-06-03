@@ -28,7 +28,7 @@ gem 'prawn-table', '~> 0.2'
 
 # Background jobs
 gem 'connection_pool', '~> 3.0'
-gem 'sidekiq',         '~> 8.0'
+gem 'sidekiq',         '~> 8.1'
 gem 'sidekiq-scheduler', '~> 6.0'
 
 # Pagination

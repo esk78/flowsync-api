@@ -25,7 +25,7 @@ gem 'prawn', '~> 2.5'
 gem 'prawn-table', '~> 0.2'
 
 # Background jobs
-gem 'connection_pool', '~> 2.4'
+gem 'connection_pool', '~> 3.0'
 gem 'sidekiq',         '~> 7.3'
 gem 'sidekiq-scheduler', '~> 6.0'
 

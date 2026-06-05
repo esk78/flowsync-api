@@ -28,7 +28,7 @@ gem 'prawn-table', '~> 0.2'
 
 # Background jobs
 gem 'connection_pool', '~> 3.0'
-gem 'sidekiq',         '~> 8.0'
+gem 'sidekiq',         '~> 8.1'
 gem 'sidekiq-scheduler', '~> 6.0'
 
 # Pagination
@@ -45,9 +45,9 @@ gem 'faraday-retry',   '~> 2.2'
 gem 'dotenv-rails',    '~> 3.1'
 
 # Monitoring
-gem 'sentry-ruby',     '~> 5.20'
-gem 'sentry-rails',    '~> 5.20'
-gem 'sentry-sidekiq',  '~> 5.20'
+gem 'sentry-ruby',     '~> 6.6'
+gem 'sentry-rails',    '~> 6.6'
+gem 'sentry-sidekiq',  '~> 6.6'
 
 group :development, :test do
   gem 'rspec-rails',    '~> 8.0'
